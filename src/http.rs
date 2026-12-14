@@ -344,8 +344,13 @@ macro_rules! define_client {
 pub(crate) use define_client;
 
 pub(crate) fn env_key(var: &str) -> Option<String> {
-    [var, "TENSORUST_API_KEY"]
-        .iter()
+    // The router accepts only its own keys (trk_...), so it never falls back to TENSORUST_API_KEY.
+    let vars: &[&str] = if var == "TENSORUST_ROUTER_API_KEY" {
+        &[var]
+    } else {
+        &[var, "TENSORUST_API_KEY"]
+    };
+    vars.iter()
         .filter_map(|v| std::env::var(v).ok())
         .map(|v| v.trim().to_owned())
         .find(|v| !v.is_empty())

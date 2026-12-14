@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 - 2026-12-14
+
+- New `router` module (cargo feature `router`, on by default): typed client for the Spend Router
+  (router.tensorust.com) generated from its OpenAPI spec: `route`, `report_usage`, `get_usage`, `decide`,
+  `check_grounding`, `list_models`, `get_benchmark`. Key from `TENSORUST_ROUTER_API_KEY` only; without one,
+  routing and grounding run as the keyless demo.
+
 ## 0.1.0 (2026-12-14)
 
 - First release: async clients for the Tensorust screening feed (`feed`), LLM price feed (`prices`), UAS API (`uas`) and Tensorust Pro (`pro`: SBOM Attest, llm-budget, fin-primitives, CoreScout).

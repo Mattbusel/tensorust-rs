@@ -1,0 +1,862 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Tensorust Spend Router API",
+  "version": "1.0.0",
+  "description": "Per-request LLM model selection: send the prompt (or chat messages) and your candidate models, get back the model predicted to hold answer quality at the lowest cost, with gateway aliases for OpenRouter, Vercel AI Gateway, LiteLLM, Bedrock and Cloudflare. Your provider keys never leave your process: you call the chosen model yourself. Also a grounding check that flags answers stating numbers or names their source does not contain.\n\nWithout a key, /v1/route, /v1/decisions and /v1/grounding run as a rate-limited demo (30 requests a minute). Send `Authorization: Bearer trk_...` for plan quotas and usage reporting. Get a key: https://router.tensorust.com/api/checkout?plan=pro&channel=openapi",
+  "contact": {
+   "name": "Tensorust",
+   "url": "https://router.tensorust.com",
+   "email": "support@tensorust.com"
+  },
+  "termsOfService": "https://router.tensorust.com/",
+  "x-privacy-policy": "https://router.tensorust.com/privacy"
+ },
+ "externalDocs": {
+  "description": "Plans",
+  "url": "https://router.tensorust.com/api/checkout?plan=pro&channel=openapi"
+ },
+ "servers": [
+  {
+   "url": "https://router.tensorust.com"
+  }
+ ],
+ "security": [
+  {
+   "bearerAuth": []
+  },
+  {}
+ ],
+ "tags": [
+  {
+   "name": "Routing",
+   "description": "Choose a model per request and report what it used."
+  },
+  {
+   "name": "Grounding",
+   "description": "Check an answer against its source."
+  },
+  {
+   "name": "Catalog",
+   "description": "Routable models and benchmark results."
+  },
+  {
+   "name": "Account",
+   "description": "Month-to-date usage and plan."
+  }
+ ],
+ "paths": {
+  "/v1/route": {
+   "post": {
+    "operationId": "route",
+    "summary": "Choose the cheapest model predicted to hold quality for this request",
+    "tags": [
+     "Routing"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RouteRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Routing decision",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RouteDecision"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {}
+    ]
+   }
+  },
+  "/v1/usage": {
+   "post": {
+    "operationId": "reportUsage",
+    "summary": "Report the tokens a routed call used; returns measured savings",
+    "tags": [
+     "Routing"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UsageReport"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Measured savings",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UsageResult"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   },
+   "get": {
+    "operationId": "getUsage",
+    "summary": "Month-to-date decisions, measured savings, plan and quota for the key",
+    "tags": [
+     "Account"
+    ],
+    "responses": {
+     "200": {
+      "description": "Usage",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Usage"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/v1/decisions": {
+   "post": {
+    "operationId": "decide",
+    "summary": "Decisions API shape (model tensorust/route-1), as Vercel AI Gateway sends it",
+    "tags": [
+     "Routing"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "input",
+         "questions"
+        ],
+        "properties": {
+         "model": {
+          "type": "string",
+          "enum": [
+           "tensorust/route-1"
+          ]
+         },
+         "input": {
+          "description": "A prompt string or an array of user messages",
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "array",
+            "items": {
+             "$ref": "#/components/schemas/Message"
+            }
+           }
+          ]
+         },
+         "questions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+           "type": "object",
+           "required": [
+            "type",
+            "choices"
+           ],
+           "properties": {
+            "type": {
+             "type": "string",
+             "enum": [
+              "choice"
+             ]
+            },
+            "name": {
+             "type": "string"
+            },
+            "choices": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "required": [
+               "value"
+              ],
+              "properties": {
+               "value": {
+                "type": "string",
+                "description": "A model id or gateway alias"
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "providerOptions": {
+          "type": "object",
+          "properties": {
+           "tensorust": {
+            "type": "object",
+            "properties": {
+             "baseline": {
+              "type": "string"
+             },
+             "lambda": {
+              "type": "number"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Decision",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "object": {
+           "type": "string",
+           "const": "decision"
+          },
+          "model": {
+           "type": "string"
+          },
+          "answers": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "type": {
+              "type": "string",
+              "enum": [
+               "choice",
+               "refusal"
+              ]
+             },
+             "name": {
+              "type": [
+               "string",
+               "null"
+              ]
+             },
+             "choice": {
+              "type": "string"
+             },
+             "confidence": {
+              "type": "number"
+             },
+             "probabilities": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "value": {
+                 "type": "string"
+                },
+                "probability": {
+                 "type": "number"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "usage": {
+           "type": "object",
+           "properties": {
+            "input_tokens": {
+             "type": "integer"
+            },
+            "output_tokens": {
+             "type": "integer"
+            },
+            "total_tokens": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {}
+    ]
+   }
+  },
+  "/v1/grounding": {
+   "post": {
+    "operationId": "checkGrounding",
+    "summary": "Score whether an answer states numbers or names its source does not contain",
+    "tags": [
+     "Grounding"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GroundingRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Grounding result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GroundingResult"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {}
+    ]
+   }
+  },
+  "/v1/models": {
+   "get": {
+    "operationId": "listModels",
+    "summary": "Routable model ids with list prices and gateway aliases",
+    "tags": [
+     "Catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "Model catalog",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "models": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Model"
+           }
+          }
+         },
+         "additionalProperties": true
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {}
+    ]
+   }
+  },
+  "/v1/benchmark": {
+   "get": {
+    "operationId": "getBenchmark",
+    "summary": "Held-out benchmark results behind the router's numbers",
+    "tags": [
+     "Catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "Benchmark results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {}
+    ]
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "bearerAuth": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "Authorization: Bearer trk_..."
+   }
+  },
+  "responses": {
+   "Error": {
+    "description": "Error",
+    "content": {
+     "application/json": {
+      "schema": {
+       "type": "object",
+       "properties": {
+        "error": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "Message": {
+    "type": "object",
+    "required": [
+     "role",
+     "content"
+    ],
+    "properties": {
+     "role": {
+      "type": "string"
+     },
+     "content": {
+      "description": "Text or content parts",
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "object"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "RouteRequest": {
+    "type": "object",
+    "description": "Send `prompt` or `messages`.",
+    "properties": {
+     "prompt": {
+      "type": "string",
+      "description": "The prompt text"
+     },
+     "messages": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Message"
+      },
+      "description": "Chat messages (role/content)"
+     },
+     "models": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Candidate model ids or gateway aliases (see /v1/models). Default: every catalog model estimated to cost no more than the baseline."
+     },
+     "baseline": {
+      "type": "string",
+      "default": "openai/gpt-4o",
+      "description": "The model you would otherwise call; savings are measured against it."
+     },
+     "lambda": {
+      "type": "number",
+      "description": "Cost weight: higher favors cheaper models."
+     },
+     "input_tokens": {
+      "type": "integer",
+      "description": "Input token count if known"
+     },
+     "request_hash": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Your own id for the request, to report usage by hash"
+     }
+    }
+   },
+   "Candidate": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "predicted_quality": {
+      "type": "number"
+     },
+     "quality_source": {
+      "type": "string",
+      "enum": [
+       "sprout",
+       "arena"
+      ]
+     },
+     "est_cost_usd": {
+      "type": "number"
+     }
+    }
+   },
+   "RouteDecision": {
+    "type": "object",
+    "properties": {
+     "decision_id": {
+      "type": "string"
+     },
+     "demo": {
+      "type": "boolean",
+      "description": "true when no key was sent"
+     },
+     "model": {
+      "type": "string",
+      "description": "The chosen model id"
+     },
+     "aliases": {
+      "type": "object",
+      "description": "The chosen model's id on each gateway (null where not offered)",
+      "properties": {
+       "openrouter": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "vercel": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "litellm": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "bedrock": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "cloudflare": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     },
+     "baseline": {
+      "type": "string"
+     },
+     "lambda": {
+      "type": "number"
+     },
+     "est_cost_usd": {
+      "type": "number"
+     },
+     "baseline_est_cost_usd": {
+      "type": "number"
+     },
+     "est_savings_usd": {
+      "type": "number"
+     },
+     "predicted_quality": {
+      "type": "number"
+     },
+     "baseline_predicted_quality": {
+      "type": "number"
+     },
+     "quality_source": {
+      "type": "string"
+     },
+     "baseline_quality_source": {
+      "type": "string"
+     },
+     "input_tokens_used": {
+      "type": "integer"
+     },
+     "candidates": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Candidate"
+      }
+     }
+    },
+    "additionalProperties": true
+   },
+   "UsageReport": {
+    "type": "object",
+    "required": [
+     "input_tokens",
+     "output_tokens"
+    ],
+    "properties": {
+     "decision_id": {
+      "type": "string",
+      "description": "From /v1/route"
+     },
+     "request_hash": {
+      "type": "string",
+      "description": "Instead of decision_id: the request_hash you sent (within 30 minutes)"
+     },
+     "input_tokens": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "output_tokens": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "UsageResult": {
+    "type": "object",
+    "properties": {
+     "decision_id": {
+      "type": "string"
+     },
+     "measured_savings_usd": {
+      "type": "number"
+     },
+     "fee_usd": {
+      "type": "number"
+     },
+     "you_keep_usd": {
+      "type": "number"
+     }
+    }
+   },
+   "Usage": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string"
+     },
+     "plan": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "usd_month": {
+      "type": "number"
+     },
+     "quota": {
+      "type": "object",
+      "properties": {
+       "routes": {
+        "type": "integer"
+       },
+       "checks": {
+        "type": "integer"
+       }
+      }
+     },
+     "used": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "savings_share": {
+      "type": "number"
+     },
+     "decisions": {
+      "type": "integer"
+     },
+     "reported": {
+      "type": "integer"
+     },
+     "measured_savings_usd": {
+      "type": "number"
+     },
+     "fee_usd": {
+      "type": "number"
+     }
+    },
+    "additionalProperties": true
+   },
+   "GroundingRequest": {
+    "type": "object",
+    "required": [
+     "source",
+     "answer"
+    ],
+    "properties": {
+     "source": {
+      "type": "string",
+      "description": "RAG context, documents or tool output the answer should rest on"
+     },
+     "answer": {
+      "type": "string",
+      "description": "The model's answer"
+     },
+     "question": {
+      "type": "string",
+      "description": "Optional; names and numbers in it count as supported"
+     },
+     "verify": {
+      "type": "boolean",
+      "description": "Key required: adds a model check on top of the lexical one"
+     }
+    }
+   },
+   "GroundingResult": {
+    "type": "object",
+    "properties": {
+     "demo": {
+      "type": "boolean"
+     },
+     "hallucination_probability": {
+      "type": "number"
+     },
+     "flagged": {
+      "type": "boolean"
+     },
+     "threshold": {
+      "type": "number"
+     },
+     "method": {
+      "type": "string"
+     },
+     "unsupported": {
+      "type": "object",
+      "properties": {
+       "numbers": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "names": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "short_answer_rule": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": true
+   },
+   "Model": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "price": {
+      "type": "object",
+      "properties": {
+       "input_per_1m": {
+        "type": "number"
+       },
+       "output_per_1m": {
+        "type": "number"
+       }
+      }
+     },
+     "aliases": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "quality": {
+      "type": "object",
+      "additionalProperties": true
+     }
+    },
+    "additionalProperties": true
+   }
+  }
+ }
+}

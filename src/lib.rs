@@ -6,9 +6,10 @@
 //! | [`prices`] | LLM price feed | `TENSORUST_PRICES_API_KEY` | <https://prices.tensorust.com/checkout?plan=pro&interval=month&channel=sdk> |
 //! | [`uas`] | UAS airspace, Remote ID and MISB analysis | `TENSORUST_UAS_API_KEY` | <https://uas.tensorust.com/api/checkout?plan=pro&channel=sdk> |
 //! | [`pro`] | SBOM Attest, llm-budget, fin-primitives, CoreScout | `TENSORUST_PRO_API_KEY` | <https://sbom.tensorust.com/api/checkout?product=sbom&plan=pro&channel=sdk> |
+//! | [`router`] | LLM spend router and grounding check | `TENSORUST_ROUTER_API_KEY` | <https://router.tensorust.com/api/checkout?plan=pro&channel=sdk> |
 //!
-//! Every client reads its own variable and falls back to `TENSORUST_API_KEY`. Keys go out as
-//! `Authorization: Bearer <key>`. Each module is a cargo feature (`feed`, `prices`, `uas`, `pro`),
+//! Every client reads its own variable and (except `router`) falls back to `TENSORUST_API_KEY`. Keys go out as
+//! `Authorization: Bearer <key>`. Each module is a cargo feature (`feed`, `prices`, `uas`, `pro`, `router`),
 //! all on by default. TLS uses rustls; turn off default features and enable `native-tls` to use
 //! the platform stack.
 //!
@@ -99,6 +100,9 @@ pub mod prices;
 #[cfg(feature = "pro")]
 #[cfg_attr(docsrs, doc(cfg(feature = "pro")))]
 pub mod pro;
+#[cfg(feature = "router")]
+#[cfg_attr(docsrs, doc(cfg(feature = "router")))]
+pub mod router;
 #[cfg(feature = "uas")]
 #[cfg_attr(docsrs, doc(cfg(feature = "uas")))]
 pub mod uas;
