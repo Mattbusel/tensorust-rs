@@ -1,9 +1,9 @@
 [package]
 name = "tensorust"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.88"
-description = "Official async Rust client for the Tensorust APIs: restricted-party screening feed, LLM price feed, UAS airspace and Remote ID analysis, Tensorust Pro (SBOM Attest, llm-budget, fin-primitives, CoreScout) and the LLM spend router."
+description = "Official async Rust client for the Tensorust APIs: restricted-party screening feed, LLM price feed, UAS airspace and Remote ID analysis, Tensorust Pro (SBOM Attest, llm-budget, fin-primitives, CoreScout), the LLM spend router and AI Spend (free AI/LLM bill audit, spend by team, budgets)."
 license = "MIT"
 authors = ["Tensorust LLC"]
 repository = "https://github.com/Mattbusel/tensorust-rs"
@@ -15,7 +15,7 @@ categories = ["api-bindings", "web-programming::http-client"]
 exclude = ["/.github", "/scripts/__pycache__"]
 
 [features]
-default = ["feed", "prices", "uas", "pro", "router", "rustls"]
+default = ["feed", "prices", "uas", "pro", "router", "spend", "rustls"]
 ## Restricted-party screening feed (feed.tensorust.com).
 feed = []
 ## LLM price feed (prices.tensorust.com).
@@ -26,6 +26,8 @@ uas = []
 pro = []
 ## LLM spend router and grounding check (router.tensorust.com).
 router = []
+## AI Spend: free AI/LLM bill audit, spend by team, budgets (spend.tensorust.com).
+spend = []
 ## TLS through rustls (default).
 rustls = ["reqwest/rustls"]
 ## TLS through the platform's native stack instead of rustls.
@@ -45,5 +47,5 @@ wiremock = "0.6"
 
 [package.metadata.docs.rs]
 all-features = false
-features = ["feed", "prices", "uas", "pro", "router", "rustls"]
+features = ["feed", "prices", "uas", "pro", "router", "spend", "rustls"]
 rustdoc-args = ["--cfg", "docsrs"]

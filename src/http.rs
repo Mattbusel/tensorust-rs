@@ -344,8 +344,9 @@ macro_rules! define_client {
 pub(crate) use define_client;
 
 pub(crate) fn env_key(var: &str) -> Option<String> {
-    // The router accepts only its own keys (trk_...), so it never falls back to TENSORUST_API_KEY.
-    let vars: &[&str] = if var == "TENSORUST_ROUTER_API_KEY" {
+    // The router (trk_...) and AI Spend (asp_...) accept only their own keys, so they never fall back
+    // to TENSORUST_API_KEY.
+    let vars: &[&str] = if var == "TENSORUST_ROUTER_API_KEY" || var == "TENSORUST_SPEND_API_KEY" {
         &[var]
     } else {
         &[var, "TENSORUST_API_KEY"]

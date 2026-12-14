@@ -7,9 +7,10 @@
 //! | [`uas`] | UAS airspace, Remote ID and MISB analysis | `TENSORUST_UAS_API_KEY` | <https://uas.tensorust.com/api/checkout?plan=pro&channel=sdk> |
 //! | [`pro`] | SBOM Attest, llm-budget, fin-primitives, CoreScout | `TENSORUST_PRO_API_KEY` | <https://sbom.tensorust.com/api/checkout?product=sbom&plan=pro&channel=sdk> |
 //! | [`router`] | LLM spend router and grounding check | `TENSORUST_ROUTER_API_KEY` | <https://router.tensorust.com/api/checkout?plan=pro&channel=sdk> |
+//! | [`spend`] | AI Spend: free AI bill audit, spend by team, budgets | `TENSORUST_SPEND_API_KEY` | <https://spend.tensorust.com/checkout?plan=team&channel=sdk-rust> |
 //!
-//! Every client reads its own variable and (except `router`) falls back to `TENSORUST_API_KEY`. Keys go out as
-//! `Authorization: Bearer <key>`. Each module is a cargo feature (`feed`, `prices`, `uas`, `pro`, `router`),
+//! Every client reads its own variable and (except `router` and `spend`) falls back to `TENSORUST_API_KEY`. Keys go out as
+//! `Authorization: Bearer <key>`. Each module is a cargo feature (`feed`, `prices`, `uas`, `pro`, `router`, `spend`),
 //! all on by default. TLS uses rustls; turn off default features and enable `native-tls` to use
 //! the platform stack.
 //!
@@ -103,6 +104,9 @@ pub mod pro;
 #[cfg(feature = "router")]
 #[cfg_attr(docsrs, doc(cfg(feature = "router")))]
 pub mod router;
+#[cfg(feature = "spend")]
+#[cfg_attr(docsrs, doc(cfg(feature = "spend")))]
+pub mod spend;
 #[cfg(feature = "uas")]
 #[cfg_attr(docsrs, doc(cfg(feature = "uas")))]
 pub mod uas;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 - 2026-12-14
+
+- New `spend` module (cargo feature `spend`, on by default): client for AI Spend (spend.tensorust.com).
+  `audit` runs the free audit of an OpenAI or Anthropic usage export, AWS CUR (Bedrock), Google Cloud billing
+  export (Vertex AI), Azure cost export or OpenRouter activity and returns the monthly spend and savings found,
+  no key. With a plan key (`TENSORUST_SPEND_API_KEY`): `overview`, `savings`, `anomalies`, `budgets`,
+  `budget_check`, `lease` / `settle` / `record`, `connect`, `upload`, `sync`, `route`, `reports`.
+
 ## 0.2.0 - 2026-12-14
 
 - New `router` module (cargo feature `router`, on by default): typed client for the Spend Router
