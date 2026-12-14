@@ -1,5 +1,13 @@
 # Changelog
 
+
+## 0.4.0 - 2026-12-14
+
+- `feed::Client`: global sanctions screening. `kyb_check` (POST /v1/kyb) screens a company, its owners and
+  officers against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and
+  the US restricted lists, with the OFAC 50 Percent Rule and the EU and UK ownership-and-control tests.
+  `global_lists`, `global_changes` and `global_as_of` (Global Pro).
+
 ## 0.3.0 - 2026-12-14
 
 - New `spend` module (cargo feature `spend`, on by default): client for AI Spend (spend.tensorust.com).

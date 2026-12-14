@@ -66,9 +66,9 @@ pub struct ExposureParams {
 /// Query and header parameters for [`Client::as_of`].
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct AsOfParams {
-    /// Business name. Pass name or record_id.
+    /// Business name. Pass name or record_id. Send name or record_id (one is required; the API answers 400 without either).
     pub name: Option<String>,
-    /// Stable record id from the feed files.
+    /// Stable record id from the feed files. Send name or record_id (one is required; the API answers 400 without either).
     pub record_id: Option<String>,
     /// YYYY-MM-DD or an ISO time; default now. Not in the future.
     pub date: Option<String>,
@@ -176,7 +176,58 @@ pub struct BadgeVerifyParams {
     pub format: Option<String>,
 }
 
+/// Query and header parameters for [`Client::global_changes`].
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct GlobalChangesParams {
+    /// `since` query parameter.
+    pub since: Option<String>,
+    /// `after_id` query parameter.
+    pub after_id: Option<i64>,
+    /// `list` query parameter.
+    pub list: Option<String>,
+    /// added,removed,changed
+    pub kind: Option<String>,
+    /// `limit` query parameter.
+    pub limit: Option<i64>,
+    /// Include the starting state recorded by the first build.
+    pub baseline: Option<String>,
+}
+
+/// Query and header parameters for [`Client::global_as_of`].
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct GlobalAsOfParams {
+    /// `name` query parameter.
+    pub name: Option<String>,
+    /// e.g. eu_fsf:13
+    pub record_key: Option<String>,
+    /// YYYY-MM-DD or an ISO time
+    pub date: String,
+    /// `threshold` query parameter.
+    pub threshold: Option<f64>,
+}
+impl GlobalAsOfParams {
+    /// Parameters with the required values set and every optional one unset.
+    pub fn new(date: impl Into<String>) -> Self {
+        Self {
+            date: date.into(),
+            ..Default::default()
+        }
+    }
+}
+
 impl Client {
+    /// API index (JSON); browsers are redirected to the product page
+    ///
+    /// The bare host redirects to the product page.
+    ///
+    /// `GET /`
+    ///
+    /// Public: works without an API key.
+    pub async fn root(&self) -> Result<RootResponse> {
+        let req = Request::new(Method::GET, "/".to_string(), Body::None);
+        self.core.json(req).await
+    }
+
     /// This OpenAPI document
     ///
     /// `GET /openapi.json`
@@ -189,7 +240,7 @@ impl Client {
 
     /// Screen one business
     ///
-    /// Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer.
+    /// Screens a business against DoD 1260H, Section 889, the FCC Covered List, UFLPA, BIOSECURE and OFAC as of a date, with owned or controlled affiliates (OFAC 50 Percent Rule, BIS Affiliates Rule), US entities under listed parties with identifiers, and a hit/review/clear decision. With a key: included in every plan. Without a key: x402 per-call payment, or preview=1 for a free sandbox answer. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
     ///
     /// `GET /v1/screen`
     pub async fn screen(&self, params: &ScreenParams) -> Result<ScreenResponse> {
@@ -233,7 +284,7 @@ impl Client {
 
     /// Batch screen (CSV or JSON)
     ///
-    /// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+    /// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
     ///
     /// `POST /v1/screen/batch`
     pub async fn screen_batch(
@@ -257,7 +308,7 @@ impl Client {
 
     /// Batch screen (CSV or JSON)
     ///
-    /// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+    /// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
     ///
     /// `POST /v1/screen/batch`
     ///
@@ -283,7 +334,7 @@ impl Client {
 
     /// Batch screen (CSV or JSON)
     ///
-    /// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+    /// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
     ///
     /// `POST /v1/screen/batch`
     pub async fn screen_batch_csv(
@@ -307,7 +358,7 @@ impl Client {
 
     /// Batch screen (CSV or JSON)
     ///
-    /// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans.
+    /// Every row: decision hit/review/clear, scored hits with reasons, and OFAC 50% / BIS Affiliates Rule exposure through known ownership chains with the path. Rows per call: 500 on screening and trial keys, 2,000 on the feed plans. Keys with the global plans (and x402 payments on /v1/screen) are screened against the OFAC SDN and non-SDN, UN, EU, UK, Canada and Australia sanctions lists too, with the OFAC, EU and UK ownership rules (fields global_entries per hit, ownership eu-50 and uk-50). Persons: pass dob and type=person to sharpen matches.
     ///
     /// `POST /v1/screen/batch`
     ///
@@ -349,7 +400,7 @@ impl Client {
 
     /// Point-in-time screen with signed evidence
     ///
-    /// Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys.
+    /// Was the entity on any of these lists (or a derived owned/controlled record) on that date. One Ed25519-signed evidence record per hit. Recorded history starts 2026-11-15. Feed plans; not screening keys. One of name or record_id is required.
     ///
     /// `GET /v1/as-of`
     pub async fn as_of(&self, params: &AsOfParams) -> Result<AsOfResponse> {
@@ -701,5 +752,75 @@ impl Client {
             req.query.push(("format", v.to_string()));
         }
         self.core.raw(req).await
+    }
+
+    /// KYB check: a company, its owners and officers in one call
+    ///
+    /// Screens the company and every owner and officer against the OFAC SDN and non-SDN, UN Security Council, EU, UK, Canada and Australia sanctions lists and the US restricted lists, and applies the OFAC 50 Percent Rule (aggregated) and the EU and UK ownership-and-control tests (one owner at a time, more than 50 percent, or control) to the ownership we hold and to the shares you declare. Decision hit/review/clear with reasons. Up to 50 owners and officers. Global plan keys count 1 + owners + officers names; without a key, $2.00 per check in USDC over x402 (402 with PAYMENT-REQUIRED, retry with PAYMENT-SIGNATURE).
+    ///
+    /// `POST /v1/kyb`
+    pub async fn kyb_check(&self, body: &KybCheckRequest) -> Result<serde_json::Value> {
+        let req = Request::new(Method::POST, "/v1/kyb".to_string(), Body::json(body)?);
+        self.core.json(req).await
+    }
+
+    /// Global change log
+    ///
+    /// Every addition, removal and amendment on the global sanctions lists since recording began (December 14, 2026), with the entry as it stood. Global Pro, feed SLA, platform and enterprise keys.
+    ///
+    /// `GET /v1/global/changes`
+    pub async fn global_changes(&self, params: &GlobalChangesParams) -> Result<serde_json::Value> {
+        let mut req = Request::new(Method::GET, "/v1/global/changes".to_string(), Body::None);
+        if let Some(v) = &params.since {
+            req.query.push(("since", v.to_string()));
+        }
+        if let Some(v) = &params.after_id {
+            req.query.push(("after_id", v.to_string()));
+        }
+        if let Some(v) = &params.list {
+            req.query.push(("list", v.to_string()));
+        }
+        if let Some(v) = &params.kind {
+            req.query.push(("kind", v.to_string()));
+        }
+        if let Some(v) = &params.limit {
+            req.query.push(("limit", v.to_string()));
+        }
+        if let Some(v) = &params.baseline {
+            req.query.push(("baseline", v.to_string()));
+        }
+        self.core.json(req).await
+    }
+
+    /// Was it on a global sanctions list on date D
+    ///
+    /// Point-in-time answer from the recorded global change log, one sealed evidence record per matched list entry (SHA-256 over canonical JSON, Ed25519 signature; key at /v1/evidence-key). Global Pro, feed SLA, platform and enterprise keys.
+    ///
+    /// `GET /v1/global/as-of`
+    pub async fn global_as_of(&self, params: &GlobalAsOfParams) -> Result<serde_json::Value> {
+        let mut req = Request::new(Method::GET, "/v1/global/as-of".to_string(), Body::None);
+        if let Some(v) = &params.name {
+            req.query.push(("name", v.to_string()));
+        }
+        if let Some(v) = &params.record_key {
+            req.query.push(("record_key", v.to_string()));
+        }
+        req.query.push(("date", params.date.to_string()));
+        if let Some(v) = &params.threshold {
+            req.query.push(("threshold", v.to_string()));
+        }
+        self.core.json(req).await
+    }
+
+    /// Global lists covered
+    ///
+    /// Public: the global sanctions lists covered, entries per list and when each was last refreshed.
+    ///
+    /// `GET /v1/global/lists`
+    ///
+    /// Public: works without an API key.
+    pub async fn global_lists(&self) -> Result<serde_json::Value> {
+        let req = Request::new(Method::GET, "/v1/global/lists".to_string(), Body::None);
+        self.core.json(req).await
     }
 }

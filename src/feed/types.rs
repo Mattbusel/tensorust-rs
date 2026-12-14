@@ -7,6 +7,33 @@
 
 use serde::{Deserialize, Serialize};
 
+/// `RootResponse` object.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RootResponse {
+    /// `name`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// `api`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub api: Option<std::collections::BTreeMap<String, String>>,
+    /// `auth`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub auth: Option<String>,
+    /// `openapi`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub openapi: Option<String>,
+    /// `pricing`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pricing: Option<String>,
+    /// `trial`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trial: Option<String>,
+    /// Fields the server sent that this version of the crate does not know about.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
 /// `ScreenResponse` object.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -78,6 +105,9 @@ pub struct ScreenResult {
     /// Scored matching with ownership exposure; a string notice in preview.
     #[serde(skip_serializing_if = "serde_json::Value::is_null")]
     pub matching: serde_json::Value,
+    /// When the screened lists were last refreshed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lists_pulled: Option<String>,
     /// Fields the server sent that this version of the crate does not know about.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -1316,6 +1346,83 @@ pub struct BadgeVerification {
     /// `org`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub org: Option<String>,
+    /// Fields the server sent that this version of the crate does not know about.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// `KybCheckRequest` object.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct KybCheckRequest {
+    /// `company`
+    pub company: KybCheckRequestCompany,
+    /// `owners`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub owners: Option<Vec<KybCheckRequestOwnersItem>>,
+    /// `officers`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub officers: Option<Vec<KybCheckRequestOfficersItem>>,
+    /// `reference`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reference: Option<String>,
+    /// Fields the server sent that this version of the crate does not know about.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// `KybCheckRequestCompany` object.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct KybCheckRequestCompany {
+    /// `name`
+    pub name: String,
+    /// ISO 3166-1 alpha-2
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    /// Fields the server sent that this version of the crate does not know about.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// `KybCheckRequestOwnersItem` object.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct KybCheckRequestOwnersItem {
+    /// `name`
+    pub name: String,
+    /// `type`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub r#type: Option<String>,
+    /// `pct`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pct: Option<f64>,
+    /// `country`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    /// YYYY or YYYY-MM-DD
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dob: Option<String>,
+    /// Fields the server sent that this version of the crate does not know about.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// `KybCheckRequestOfficersItem` object.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct KybCheckRequestOfficersItem {
+    /// `name`
+    pub name: String,
+    /// `role`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub role: Option<String>,
+    /// `country`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    /// `dob`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dob: Option<String>,
     /// Fields the server sent that this version of the crate does not know about.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

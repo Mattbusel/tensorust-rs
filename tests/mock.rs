@@ -202,3 +202,30 @@ fn from_env_uses_specific_then_shared_variable() {
     assert!(tensorust::uas::Client::from_env().unwrap().has_api_key());
     std::env::remove_var("TENSORUST_API_KEY");
 }
+
+#[tokio::test]
+async fn kyb_check_posts_company_and_owners() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1/kyb"))
+        .and(body_json(
+            serde_json::json!({"company": {"name": "Acme Trading Ltd", "country": "GB"}}),
+        ))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_json(serde_json::json!({"decision": "clear"})),
+        )
+        .expect(1)
+        .mount(&server)
+        .await;
+    let client = feed::Client::builder()
+        .api_key("urp_test")
+        .base_url(server.uri())
+        .build()
+        .unwrap();
+    let body: feed::KybCheckRequest = serde_json::from_value(
+        serde_json::json!({"company": {"name": "Acme Trading Ltd", "country": "GB"}}),
+    )
+    .unwrap();
+    let out = client.kyb_check(&body).await.unwrap();
+    assert_eq!(out["decision"], "clear");
+}

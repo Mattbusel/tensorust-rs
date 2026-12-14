@@ -1,6 +1,6 @@
 [package]
 name = "tensorust"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 rust-version = "1.88"
 description = "Official async Rust client for the Tensorust APIs: restricted-party screening feed, LLM price feed, UAS airspace and Remote ID analysis, Tensorust Pro (SBOM Attest, llm-budget, fin-primitives, CoreScout), the LLM spend router and AI Spend (free AI/LLM bill audit, spend by team, budgets)."
