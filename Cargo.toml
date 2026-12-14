@@ -1,0 +1,47 @@
+[package]
+name = "tensorust"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Official async Rust client for the Tensorust APIs: restricted-party screening feed, LLM price feed, UAS airspace and Remote ID analysis, and Tensorust Pro (SBOM Attest, llm-budget, fin-primitives, CoreScout)."
+license = "MIT"
+authors = ["Tensorust LLC"]
+repository = "https://github.com/Mattbusel/tensorust-rs"
+documentation = "https://docs.rs/tensorust"
+homepage = "https://tensorust.com"
+readme = "README.md"
+keywords = ["tensorust", "api", "sanctions", "llm-pricing", "sbom"]
+categories = ["api-bindings", "web-programming::http-client"]
+exclude = ["/.github", "/scripts/__pycache__"]
+
+[features]
+default = ["feed", "prices", "uas", "pro", "rustls"]
+## Restricted-party screening feed (feed.tensorust.com).
+feed = []
+## LLM price feed (prices.tensorust.com).
+prices = []
+## UAS airspace, Remote ID and MISB analysis (uas.tensorust.com).
+uas = []
+## Tensorust Pro: SBOM Attest, llm-budget, fin-primitives, CoreScout.
+pro = []
+## TLS through rustls (default).
+rustls = ["reqwest/rustls"]
+## TLS through the platform's native stack instead of rustls.
+native-tls = ["reqwest/native-tls"]
+
+[dependencies]
+bytes = "1"
+reqwest = { version = "0.13", default-features = false, features = ["http2", "system-proxy"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_path_to_error = "0.1"
+thiserror = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+wiremock = "0.6"
+
+[package.metadata.docs.rs]
+all-features = false
+features = ["feed", "prices", "uas", "pro", "rustls"]
+rustdoc-args = ["--cfg", "docsrs"]
